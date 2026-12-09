@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { CheckIcon, CrossIcon } from './Pixel';
 
 export interface FeedbackMsg {
   id: number;
@@ -10,32 +11,8 @@ export interface FeedbackMsg {
 const DURATION: Record<FeedbackMsg['kind'], number> = { success: 1600, error: 3200, info: 2600 };
 
 function Icon({ kind }: { kind: FeedbackMsg['kind'] }) {
-  if (kind === 'success') {
-    return (
-      <svg viewBox="0 0 40 40" className="fb-icon" aria-hidden="true">
-        <circle cx="20" cy="20" r="19" fill="var(--ok)" />
-        <motion.path
-          d="M11 20.5 L17.5 27 L29.5 14"
-          fill="none"
-          stroke="#fff"
-          strokeWidth="4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          initial={{ pathLength: 0 }}
-          animate={{ pathLength: 1 }}
-          transition={{ duration: 0.35, delay: 0.1, ease: 'easeOut' }}
-        />
-      </svg>
-    );
-  }
-  if (kind === 'error') {
-    return (
-      <svg viewBox="0 0 40 40" className="fb-icon" aria-hidden="true">
-        <circle cx="20" cy="20" r="19" fill="var(--err)" />
-        <path d="M13 13 L27 27 M27 13 L13 27" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
-      </svg>
-    );
-  }
+  if (kind === 'success') return <CheckIcon className="fb-icon" />;
+  if (kind === 'error') return <CrossIcon className="fb-icon" />;
   return null;
 }
 

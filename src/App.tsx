@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { RobotIcon } from './ui/Pixel';
 import { ExploitationScreen } from './exploitation/ExploitationScreen';
 import { TrainingScreen } from './training/TrainingScreen';
 
@@ -17,7 +18,10 @@ export default function App() {
     <div className="app">
       <header className="app-header">
         <h1 className="app-title">
-          <span aria-hidden="true">🤖</span> Q-learning
+          <RobotIcon className="app-logo" />
+          <span>
+            Q<span className="app-title-dot">·</span>LEARNING
+          </span>
         </h1>
         <nav className="tabs" role="tablist" aria-label="Pantallas">
           {TABS.map((t) => (
@@ -34,7 +38,7 @@ export default function App() {
           ))}
         </nav>
         <button type="button" className="btn btn-ghost reset" onClick={() => setResetKey((k) => k + 1)}>
-          ↺ Reiniciar
+          Reiniciar
         </button>
       </header>
       {/* both screens stay mounted so switching tabs never loses the training session */}

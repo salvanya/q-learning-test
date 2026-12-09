@@ -78,7 +78,8 @@ export function Equation({ st }: { st: TrainingState }) {
   const v = st.slots;
 
   return (
-    <section className={`card equation${active || placing ? ' is-active' : ''}`} aria-label="Ecuación de actualización">
+    <section className={`panel equation${active || placing ? ' is-active' : ''}`} aria-label="Ecuación de actualización">
+      <h2 className="panel-title">Actualización de Q</h2>
       {(active || placing) && (
         <motion.span
           className="equation-glow"

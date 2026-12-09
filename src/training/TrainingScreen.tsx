@@ -103,7 +103,8 @@ export function TrainingScreen({ initialState }: { initialState?: TrainingState 
   return (
     <DndContext sensors={sensors} collisionDetection={pointerFirst} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragging(null)}>
       <div className="screen screen-train">
-        <section className="pane-table" aria-label="Tabla Q">
+        <section className="pane-table panel" aria-label="Tabla Q">
+          <h2 className="panel-title">Tabla Q</h2>
           <QTable
             q={st.q}
             currentRow={st.s}

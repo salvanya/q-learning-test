@@ -48,7 +48,8 @@ export function RobotPanel({
 }) {
   const showOutcome = ['equation', 'placeNewQ', 'advancing'].includes(st.phase);
   return (
-    <section ref={panelRef} className="card robot" aria-label="Agente">
+    <section ref={panelRef} className="panel robot" aria-label="Agente">
+      <h2 className="panel-title">Agente</h2>
       <div className="robot-maze">
         {mazeSlot ?? <ExperienceMaze st={st} />}
       </div>

@@ -4,9 +4,25 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Q-learning · Entrenamiento y Explotación</title>
+    <meta name="theme-color" content="#0b0920" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>" />
   </head>
   <body>
+    <!--
+      THESIS: The trainer is an arcade cabinet. The Q table is the machine's high-score board and the maze its
+      playfield; it refuses the dark-dashboard-with-one-neon default by running a full phosphor palette in which
+      every colour is a Q-learning role.
+      OWN-WORLD: cabinet indigo #0b0920 bezels around CRT-black playfields; phosphor roles: cyan state, magenta action,
+      lime next state, amber reward, lavender parameters, gold exit and coin-yellow buttons; authored pixel sprites
+      (robot, flag, arrows, ticks); Pixelify Sans marquee lettering, VT323 phosphor numerals, Chakra Petch UI text;
+      panel titles sit on the bezel line; faint scanlines.
+      STORY: the student reads the board, plays one turn (epsilon, dice, action, experience) and writes the score
+      update back by dragging values into the update equation.
+      FIRST VIEWPORT: left, the high-score Q table at full height; right top, MDP card beside the agent panel with its
+      mini playfield; right bottom, the update equation with HUD callouts; marquee header with tabs and Reiniciar.
+      FORM: arcade cabinet, pinned by the user (no roll; seed key: none).
+      FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+    -->
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
