@@ -38,18 +38,16 @@ export function RobotPanel({
   dnd,
   mazeSlot,
   panelRef,
-  spotlight,
 }: {
   st: TrainingState;
   dispatch: Dispatch<TrainingEvent>;
   dnd: boolean;
   mazeSlot?: ReactNode;
   panelRef?: Ref<HTMLElement>;
-  spotlight?: boolean;
 }) {
   const showOutcome = ['equation', 'placeNewQ', 'advancing'].includes(st.phase);
   return (
-    <section ref={panelRef} className={`card robot${spotlight ? ' is-spotlight' : ''}`} aria-label="Agente">
+    <section ref={panelRef} className="card robot" aria-label="Agente">
       <div className="robot-maze">
         {mazeSlot ?? <ExperienceMaze st={st} />}
       </div>

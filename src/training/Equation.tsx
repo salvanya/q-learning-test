@@ -79,11 +79,11 @@ export function Equation({ st }: { st: TrainingState }) {
 
   return (
     <section className={`card equation${active || placing ? ' is-active' : ''}`} aria-label="Ecuación de actualización">
-      {(active || placing) && !reduce && (
+      {(active || placing) && (
         <motion.span
           className="equation-glow"
           aria-hidden="true"
-          animate={{ opacity: [0.35, 1, 0.35] }}
+          animate={reduce ? { opacity: 1 } : { opacity: [0.35, 1, 0.35] }}
           transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
         />
       )}

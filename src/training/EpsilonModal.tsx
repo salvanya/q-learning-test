@@ -12,6 +12,7 @@ export function EpsilonModal(p: {
   top?: number;
   onConfirm: (eps: number) => void;
   onRolled: (roll: number) => void;
+  onCancel?: () => void;
 }) {
   const open = p.phase === 'epsilon' || p.phase === 'dice';
   return (
@@ -19,7 +20,7 @@ export function EpsilonModal(p: {
       {open && (
         <motion.div
           className="modal-backdrop"
-          style={{ '--modal-top': `${Math.round((p.top ?? 0) + 10)}px` } as CSSProperties}
+          style={{ top: `${Math.round(p.top ?? 0)}px` } as CSSProperties}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.2 } }}
@@ -42,7 +43,14 @@ export function EpsilonModal(p: {
   );
 }
 
-function EpsilonBody(p: { phase: Phase; n: number; top?: number; onConfirm: (eps: number) => void; onRolled: (roll: number) => void }) {
+function EpsilonBody(p: {
+  phase: Phase;
+  n: number;
+  top?: number;
+  onConfirm: (eps: number) => void;
+  onRolled: (roll: number) => void;
+  onCancel?: () => void;
+}) {
   const [domain, setDomain] = useState<Domain>(FULL_DOMAIN);
   const [text, setText] = useState('');
   const value = parseDecimal(text);
@@ -84,6 +92,9 @@ function EpsilonBody(p: { phase: Phase; n: number; top?: number; onConfirm: (eps
               onChange={(e) => setText(e.target.value)}
             />
           </label>
+          <button type="button" className="btn btn-ghost" disabled={p.phase !== 'epsilon'} onClick={p.onCancel}>
+            Cancelar
+          </button>
           <button type="submit" className="btn btn-primary" disabled={!valid || p.phase !== 'epsilon'}>
             Confirmar
           </button>

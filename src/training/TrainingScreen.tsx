@@ -5,6 +5,7 @@ import { ALPHA, GAMMA, fmt, randomQTable } from '../domain/qlearning';
 import { MSG } from '../domain/messages';
 import { parseDragId, type DragSource } from '../domain/dragRules';
 import { Equation, routeDrop } from './Equation';
+import { pointerFirst } from './collision';
 import { QTable } from '../ui/QTable';
 import { FeedbackLayer } from '../ui/Feedback';
 import { MdpTuple } from './MdpTuple';
@@ -86,7 +87,7 @@ export function TrainingScreen({ initialState }: { initialState?: TrainingState 
   const dndOn = st.phase === 'equation' || st.phase === 'placeNewQ';
 
   return (
-    <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragging(null)}>
+    <DndContext sensors={sensors} collisionDetection={pointerFirst} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragging(null)}>
       <div className="screen screen-train">
         <section className="pane-table" aria-label="Tabla Q">
           <QTable
@@ -104,7 +105,7 @@ export function TrainingScreen({ initialState }: { initialState?: TrainingState 
         </section>
         <div className="pane-right">
           <MdpTuple defaultOpen={mdpOpen} />
-          <RobotPanel st={st} dispatch={dispatch} dnd={dndOn && st.phase === 'equation'} panelRef={robotRef} spotlight={modalOpen} />
+          <RobotPanel st={st} dispatch={dispatch} dnd={dndOn && st.phase === 'equation'} panelRef={robotRef} />
           <Equation st={st} />
         </div>
       </div>
@@ -114,6 +115,7 @@ export function TrainingScreen({ initialState }: { initialState?: TrainingState 
         phase={st.phase}
         onConfirm={(value) => dispatch({ type: 'confirmEpsilon', value })}
         onRolled={(roll) => dispatch({ type: 'rolled', roll })}
+        onCancel={() => dispatch({ type: 'cancelChooser' })}
       />
       <DragOverlay dropAnimation={{ duration: 180 }}>
         {dragging ? <div className="drag-ghost">{dragLabel(dragging, st)}</div> : null}

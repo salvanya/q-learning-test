@@ -36,6 +36,7 @@ export interface TrainingState {
 
 export type TrainingEvent =
   | { type: 'openChooser' }
+  | { type: 'cancelChooser' }
   | { type: 'confirmEpsilon'; value: number }
   | { type: 'rolled'; roll: number }
   | { type: 'chooseAction'; a: Action }
@@ -63,6 +64,9 @@ export function trainingReducer(st: TrainingState, ev: TrainingEvent): TrainingS
   switch (ev.type) {
     case 'openChooser':
       return st.phase === 'idle' ? { ...st, phase: 'epsilon' } : st;
+
+    case 'cancelChooser':
+      return st.phase === 'epsilon' ? { ...st, phase: 'idle' } : st;
 
     case 'confirmEpsilon':
       if (st.phase !== 'epsilon') return st;

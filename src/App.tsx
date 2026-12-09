@@ -37,8 +37,12 @@ export default function App() {
           ↺ Reiniciar
         </button>
       </header>
-      <main className="app-main" role="tabpanel" key={`${tab}-${resetKey}`}>
-        {tab === 'training' ? <TrainingScreen /> : <ExploitationScreen />}
+      {/* both screens stay mounted so switching tabs never loses the training session */}
+      <main className="app-main" role="tabpanel" hidden={tab !== 'training'} aria-label="Entrenamiento">
+        <TrainingScreen key={`t${resetKey}`} />
+      </main>
+      <main className="app-main" role="tabpanel" hidden={tab !== 'exploitation'} aria-label="Explotación">
+        <ExploitationScreen key={`e${resetKey}`} />
       </main>
     </div>
   );

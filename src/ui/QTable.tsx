@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { ACTIONS, ACTION_ARROW, ACTION_LABEL, MAZE, type Action } from '../domain/maze';
@@ -88,6 +88,16 @@ function Box(props: {
 
 export function QTable(p: QTableProps) {
   const [hoverCol, setHoverCol] = useState<Action | null>(null);
+  // Static red mark for a missed choice: visible even with animations turned off.
+  const [missRow, setMissRow] = useState<number | null>(null);
+  const missKey = p.missFlash?.key ?? 0;
+  const missS = p.missFlash?.s;
+  useEffect(() => {
+    if (!missKey || missS === undefined) return;
+    setMissRow(missS);
+    const t = setTimeout(() => setMissRow(null), 900);
+    return () => clearTimeout(t);
+  }, [missKey, missS]);
   const reduce = useReducedMotion();
   const dnd = !!p.draggable;
   const clickable = !!p.columnsClickable;
@@ -134,7 +144,7 @@ export function QTable(p: QTableProps) {
           <motion.div
             role="row"
             key={`${st.id}-${missing}`}
-            className={`qt-row${missing ? ' is-miss' : ''}`}
+            className={`qt-row${missRow === st.id ? ' is-miss' : ''}`}
             data-role={role}
             data-testid={`row-${st.name}`}
             animate={missing && !reduce ? { x: [0, -7, 7, -5, 5, -2, 0] } : undefined}
@@ -167,11 +177,11 @@ export function QTable(p: QTableProps) {
                   >
                     {fmt(p.q[st.id][ai])}
                   </motion.span>
-                  {pulse && !reduce && (
+                  {pulse && (
                     <motion.span
                       className="qt-pulse"
                       aria-hidden="true"
-                      animate={{ opacity: [0.25, 0.9, 0.25], scale: [1, 1.08, 1] }}
+                      animate={reduce ? { opacity: 0.9 } : { opacity: [0.25, 0.9, 0.25], scale: [1, 1.08, 1] }}
                       transition={{ duration: 1.1, repeat: Infinity, ease: 'easeInOut' }}
                     />
                   )}
