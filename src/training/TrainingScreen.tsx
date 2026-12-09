@@ -9,7 +9,7 @@ import { RobotPanel } from './RobotPanel';
 import { EpsilonModal } from './EpsilonModal';
 import { initTraining, trainingReducer, type TrainingState } from './trainingMachine';
 
-const ACT_MS = 1300;
+const ACT_MS = 1900;
 const ADVANCE_MS = 900;
 
 export function TrainingScreen({ initialState }: { initialState?: TrainingState }) {
@@ -55,6 +55,7 @@ export function TrainingScreen({ initialState }: { initialState?: TrainingState 
             onColumnClick={(a) => dispatch({ type: 'chooseAction', a })}
             draggable={st.phase === 'equation'}
             cellsDroppable={st.phase === 'placeNewQ'}
+            flashCell={st.phase === 'advancing' && st.a ? { s: st.s, a: st.a, key: st.experience } : undefined}
           />
         </section>
         <div className="pane-right">

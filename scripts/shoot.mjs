@@ -24,6 +24,9 @@ const scenarios = {
     await page.getByRole('button', { name: 'Confirmar' }).click();
     await page.waitForTimeout(1700);
   },
+  async acting(page) {
+    await toEquation(page, 1100);
+  },
   async equation(page) {
     await toEquation(page);
   },
@@ -34,7 +37,7 @@ const scenarios = {
 };
 
 // Plays one step up to the equation: ε, dice, best action (valid for explore and exploit), act.
-async function toEquation(page) {
+async function toEquation(page, wait = 2600) {
   await page.getByRole('button', { name: 'Elegir acción' }).click();
   await page.getByLabel('ε').fill('0,5');
   await page.getByRole('button', { name: 'Confirmar' }).click();
@@ -46,7 +49,7 @@ async function toEquation(page) {
   });
   await page.locator('.qt-row[data-role="state"] .qt-cell').nth(best).click();
   await page.getByRole('button', { name: /Realizar experiencia/ }).click();
-  await page.waitForTimeout(2200);
+  await page.waitForTimeout(wait);
 }
 
 async function overflow(page) {

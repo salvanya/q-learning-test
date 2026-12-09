@@ -4,7 +4,7 @@ import { useDraggable } from '@dnd-kit/core';
 import { ACTION_ARROW, ACTION_LABEL, MAZE } from '../domain/maze';
 import { ALPHA, GAMMA, fmt } from '../domain/qlearning';
 import { dragId, type ParamKind } from '../domain/dragRules';
-import { MazeView } from '../ui/MazeView';
+import { ExperienceMaze } from './ExperienceMaze';
 import type { TrainingEvent, TrainingState } from './trainingMachine';
 
 function Chip(props: { param: ParamKind; draggable: boolean; className: string; label: ReactNode; value: ReactNode }) {
@@ -51,7 +51,7 @@ export function RobotPanel({
   return (
     <section ref={panelRef} className={`card robot${spotlight ? ' is-spotlight' : ''}`} aria-label="Agente">
       <div className="robot-maze">
-        {mazeSlot ?? <MazeView maze={MAZE} robot={st.s} highlight={st.s} size="mini" showNames />}
+        {mazeSlot ?? <ExperienceMaze st={st} />}
       </div>
       <div className="robot-info">
         <div className="robot-row">
