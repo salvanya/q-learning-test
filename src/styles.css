@@ -1,0 +1,84 @@
+:root {
+  --bg: #f5f3ee;
+  --surface: #ffffff;
+  --ink: #1d2230;
+  --ink-soft: #5b6275;
+  --line: #e2ded4;
+  --line-strong: #c9c3b6;
+
+  --role-state: #2f6fe4;
+  --role-state-bg: #dfe9fc;
+  --role-action: #8b3fd9;
+  --role-action-bg: #efe3fb;
+  --role-next: #0f9a76;
+  --role-next-bg: #d7f3ea;
+  --role-reward: #e0701a;
+  --role-reward-bg: #fde9d6;
+  --role-param: #3d4a63;
+  --role-param-bg: #e6e9f0;
+
+  --ok: #1f9d4c;
+  --err: #d6332c;
+  --info: #f5c518;
+  --info-bg: #fff5c7;
+
+  --radius: 10px;
+  --shadow: 0 1px 2px rgb(20 24 40 / 6%), 0 4px 14px rgb(20 24 40 / 6%);
+  --font: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --mono: 'JetBrains Mono', 'Cascadia Mono', 'Consolas', ui-monospace, monospace;
+  --header-h: 52px;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body {
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--bg);
+  font-size: 15px;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; }
+
+.app { height: 100%; display: flex; flex-direction: column; }
+.app-header {
+  height: var(--header-h);
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 18px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.app-title { font-size: 17px; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
+.tabs { display: flex; gap: 4px; background: var(--bg); padding: 4px; border-radius: 999px; }
+.tab {
+  border: 0;
+  background: transparent;
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease;
+}
+.tab[aria-selected='true'] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.reset { margin-left: auto; }
+.app-main { flex: 1; min-height: 0; }
+
+.btn {
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 120ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-primary { background: var(--ink); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: #2d3447; }
+.btn-ghost { background: transparent; border: 1px solid var(--line-strong); color: var(--ink-soft); }
+.btn-ghost:hover { background: var(--bg); }
