@@ -1,7 +1,8 @@
 import type { Dispatch, ReactNode, Ref } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useDraggable } from '@dnd-kit/core';
-import { ACTION_ARROW, ACTION_LABEL, MAZE } from '../domain/maze';
+import { ACTION_LABEL, MAZE } from '../domain/maze';
+import { ActionIcon } from '../ui/Pixel';
 import { ALPHA, GAMMA, fmt } from '../domain/qlearning';
 import { dragId, type ParamKind } from '../domain/dragRules';
 import { ExperienceMaze } from './ExperienceMaze';
@@ -62,7 +63,7 @@ export function RobotPanel({
                   draggable={dnd}
                   className="chip-action"
                   label="Acción"
-                  value={<span aria-label={ACTION_LABEL[st.a]}>{ACTION_ARROW[st.a]}</span>}
+                  value={<ActionIcon a={st.a} label={ACTION_LABEL[st.a]} />}
                 />
               </motion.div>
             )}

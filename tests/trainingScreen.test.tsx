@@ -10,11 +10,11 @@ describe('TrainingScreen', () => {
   it('shows the initial robot data', () => {
     render(<TrainingScreen initialState={initTraining(q)} />);
     const panel = screen.getByRole('region', { name: 'Agente' });
-    expect(within(panel).getAllByText('S10').length).toBeGreaterThan(0);
+    expect(within(panel).getAllByText('S13').length).toBeGreaterThan(0);
     expect(within(panel).getByText('693')).toBeInTheDocument();
     expect(within(panel).getByText('α')).toBeInTheDocument();
     expect(within(panel).getByText('γ')).toBeInTheDocument();
-    expect(screen.getByTestId('row-S10')).toHaveAttribute('data-role', 'state');
+    expect(screen.getByTestId('row-S13')).toHaveAttribute('data-role', 'state');
   });
 
   it('opens the epsilon dialog from "Elegir acción"', () => {
@@ -33,11 +33,11 @@ describe('TrainingScreen', () => {
     expect(screen.getByRole('button', { name: /Realizar experiencia/ })).toBeInTheDocument();
   });
 
-  it('MDP tuple is collapsible', () => {
+  it('MDP tuple is always fully visible (not collapsible)', () => {
     render(<TrainingScreen initialState={initTraining(q)} />);
-    const toggle = screen.getByRole('button', { name: /MDP/ });
-    const before = toggle.getAttribute('aria-expanded');
-    fireEvent.click(toggle);
-    expect(toggle.getAttribute('aria-expanded')).not.toBe(before);
+    expect(screen.queryByRole('button', { name: /MDP/ })).toBeNull();
+    const mdp = screen.getByRole('region', { name: 'Proceso de decisión de Markov' });
+    expect(within(mdp).getByText('{S1, S2, …, S25}')).toBeInTheDocument();
+    expect(within(mdp).getByText('0,9')).toBeInTheDocument();
   });
 });

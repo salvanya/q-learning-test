@@ -28,15 +28,15 @@ function toEquation(st: TrainingState, roll: number, a: Action) {
 }
 
 describe('training machine', () => {
-  it('starts at S10, experience 693, idle', () => {
+  it('starts at S13, experience 693, idle', () => {
     const st = initTraining(table());
-    expect(st.s).toBe(id('S10'));
+    expect(st.s).toBe(id('S13'));
     expect(st.experience).toBe(693);
     expect(st.phase).toBe('idle');
   });
 
   it('runs the happy path (exploit) end to end', () => {
-    const q = table({ S10: [0.4, -0.2, -1, -1.5], S6: [0.2, -0.3, 0.8, -0.1] });
+    const q = table({ S13: [0.4, -0.2, -1, -1.5], S8: [0.2, -0.3, 0.8, -0.1] });
     let st = run(initTraining(q), { type: 'openChooser' });
     expect(st.phase).toBe('epsilon');
     st = run(st, { type: 'confirmEpsilon', value: 0.5 });
@@ -48,24 +48,25 @@ describe('training machine', () => {
     expect(st.phase).toBe('chooseAction');
     st = run(st, { type: 'chooseAction', a: 'up' }, { type: 'act' });
     expect(st.phase).toBe('acting');
-    expect(st.sNext).toBe(id('S6'));
+    expect(st.sNext).toBe(id('S8'));
     expect(st.reward).toBe(-1);
     st = run(st, { type: 'actDone' });
     expect(st.phase).toBe('equation');
     expect(st.feedback?.text).toBe(MSG.dragValues);
-    const s = id('S10');
+    const s = id('S13');
     st = run(st, drop('q', cell(s, 'up')), drop('alpha', param('alpha')), drop('reward', param('reward')),
-      drop('gamma', param('gamma')), drop('maxNext', cell(id('S6'), 'left')));
+      drop('gamma', param('gamma')), drop('maxNext', cell(id('S8'), 'left')));
     const expected = qUpdate({ q: 0.4, alpha: 0.1, r: -1, gamma: 0.9, maxNext: 0.8 });
     expect(st.newQ).toBe(expected);
     expect(st.phase).toBe('placeNewQ');
-    expect(st.feedback?.text).toBe(MSG.dragNewQ);
+    // the 5th correct drop also gets its green tick; the callout lives on the equation card
+    expect(st.feedback).toMatchObject({ kind: 'success', text: MSG.ok });
     st = run(st, { type: 'dropNewQ', s, a: 'up' });
     expect(st.q[s][0]).toBe(expected);
     expect(st.experience).toBe(694);
     expect(st.phase).toBe('advancing');
     st = run(st, { type: 'advanceDone' });
-    expect(st.s).toBe(id('S6'));
+    expect(st.s).toBe(id('S8'));
     expect(st.phase).toBe('idle');
     expect(st.a).toBeUndefined();
     expect(st.slots).toEqual({});
@@ -78,11 +79,11 @@ describe('training machine', () => {
   });
 
   it('exploit requires the max action; explore accepts any', () => {
-    const q = table({ S10: [0.4, -0.2, -1, -1.5] });
+    const q = table({ S13: [0.4, -0.2, -1, -1.5] });
     const base = run(initTraining(q), { type: 'openChooser' }, { type: 'confirmEpsilon', value: 0.5 });
     const exploit = run(base, { type: 'rolled', roll: 0.8 }, { type: 'chooseAction', a: 'down' });
     expect(exploit.phase).toBe('chooseAction');
-    expect(exploit.feedback).toMatchObject({ kind: 'error', text: MSG.exploitWrong('S10') });
+    expect(exploit.feedback).toMatchObject({ kind: 'error', text: MSG.exploitWrong('S13') });
     const explore = run(base, { type: 'rolled', roll: 0.1 }, { type: 'chooseAction', a: 'down' });
     expect(explore.mode).toBe('explore');
     expect(explore.phase).toBe('readyToAct');
@@ -90,7 +91,7 @@ describe('training machine', () => {
   });
 
   it('accepts any tied max when exploiting', () => {
-    const q = table({ S10: [0.5, 0.5, -1, -1] });
+    const q = table({ S13: [0.5, 0.5, -1, -1] });
     const base = run(initTraining(q), { type: 'openChooser' }, { type: 'confirmEpsilon', value: 0.5 },
       { type: 'rolled', roll: 0.8 });
     expect(run(base, { type: 'chooseAction', a: 'up' }).phase).toBe('readyToAct');
@@ -98,35 +99,35 @@ describe('training machine', () => {
   });
 
   it('bump: s′ = s, maxNext from the same row before update, robot stays', () => {
-    const s = id('S10');
-    const q = table({ S10: [0.4, 0.9, -1, -1.5] });
-    let st = toEquation(initTraining(q), 0.1, 'left');
+    const s = id('S13');
+    const q = table({ S13: [0.4, 0.9, -1, -1.5] });
+    let st = toEquation(initTraining(q), 0.1, 'right');
     expect(st.sNext).toBe(s);
     expect(st.reward).toBe(-5);
     expect(st.bumped).toBe(true);
-    st = run(st, drop('q', cell(s, 'left')), drop('alpha', param('alpha')), drop('reward', param('reward')),
+    st = run(st, drop('q', cell(s, 'right')), drop('alpha', param('alpha')), drop('reward', param('reward')),
       drop('gamma', param('gamma')), drop('maxNext', cell(s, 'down')));
-    expect(st.newQ).toBe(qUpdate({ q: -1, alpha: 0.1, r: -5, gamma: 0.9, maxNext: 0.9 }));
-    st = run(st, { type: 'dropNewQ', s, a: 'left' }, { type: 'advanceDone' });
+    expect(st.newQ).toBe(qUpdate({ q: -1.5, alpha: 0.1, r: -5, gamma: 0.9, maxNext: 0.9 }));
+    st = run(st, { type: 'dropNewQ', s, a: 'right' }, { type: 'advanceDone' });
     expect(st.s).toBe(s);
   });
 
   it('exit: any cell of the exit row is a valid max, then back to start', () => {
-    const s8 = id('S8');
+    const s8 = id('S4');
     const start: TrainingState = { ...initTraining(table()), s: s8 };
-    let st = toEquation(start, 0.1, 'up');
+    let st = toEquation(start, 0.1, 'right');
     expect(st.sNext).toBe(MAZE.exitId);
     expect(st.reward).toBe(10);
-    st = run(st, drop('q', cell(s8, 'up')), drop('alpha', param('alpha')), drop('reward', param('reward')),
+    st = run(st, drop('q', cell(s8, 'right')), drop('alpha', param('alpha')), drop('reward', param('reward')),
       drop('gamma', param('gamma')), drop('maxNext', cell(MAZE.exitId, 'right')));
     expect(st.phase).toBe('placeNewQ');
-    st = run(st, { type: 'dropNewQ', s: s8, a: 'up' }, { type: 'advanceDone' });
+    st = run(st, { type: 'dropNewQ', s: s8, a: 'right' }, { type: 'advanceDone' });
     expect(st.s).toBe(MAZE.startId);
     expect(st.feedback).toMatchObject({ kind: 'info', text: MSG.exitReached });
   });
 
   it('rejects a same-valued cell from another row in the Q slot', () => {
-    const q = table({ S10: [0.3, -0.2, -1, -1.5], S1: [0.3, -1, -1, -1] });
+    const q = table({ S13: [0.3, -0.2, -1, -1.5], S1: [0.3, -1, -1, -1] });
     let st = toEquation(initTraining(q), 0.1, 'up');
     st = run(st, drop('q', cell(id('S1'), 'up')));
     expect(st.feedback).toMatchObject({ kind: 'error', text: MSG.slotWrong });
@@ -134,10 +135,10 @@ describe('training machine', () => {
   });
 
   it('rejects the new Q in a wrong cell', () => {
-    const s = id('S10');
+    const s = id('S13');
     let st = toEquation(initTraining(table()), 0.1, 'up');
     st = run(st, drop('q', cell(s, 'up')), drop('alpha', param('alpha')), drop('reward', param('reward')),
-      drop('gamma', param('gamma')), drop('maxNext', cell(id('S6'), 'up')));
+      drop('gamma', param('gamma')), drop('maxNext', cell(id('S8'), 'up')));
     st = run(st, { type: 'dropNewQ', s, a: 'down' });
     expect(st.phase).toBe('placeNewQ');
     expect(st.feedback).toMatchObject({ kind: 'error', text: MSG.cellWrong });

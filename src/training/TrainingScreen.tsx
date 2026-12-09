@@ -1,6 +1,17 @@
-import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { DndContext, DragOverlay, PointerSensor, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core';
-import { ACTIONS, ACTION_ARROW, MAZE } from '../domain/maze';
+import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
+import {
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type DragStartEvent,
+} from '@dnd-kit/core';
+import { ACTIONS, ACTION_LABEL, MAZE } from '../domain/maze';
+import { ActionIcon } from '../ui/Pixel';
+import type { ReactNode } from 'react';
 import { ALPHA, GAMMA, fmt, randomQTable } from '../domain/qlearning';
 import { MSG } from '../domain/messages';
 import { parseDragId, type DragSource } from '../domain/dragRules';
@@ -17,14 +28,14 @@ const ACT_MS = 1900;
 const CALLOUTS: string[] = [MSG.dragValues, MSG.dragNewQ];
 
 /** What the dragged ghost shows: the same text the student grabbed. */
-function dragLabel(src: DragSource, st: TrainingState): string {
+function dragLabel(src: DragSource, st: TrainingState): ReactNode {
   switch (src.kind) {
     case 'cell':
       return fmt(st.q[src.s][ACTIONS.indexOf(src.a)]);
     case 'rowHeader':
       return MAZE.states[src.s].name;
     case 'colHeader':
-      return ACTION_ARROW[src.a];
+      return <ActionIcon a={src.a} label={ACTION_LABEL[src.a]} />;
     case 'newQ':
       return st.newQ !== undefined ? fmt(st.newQ) : '';
     case 'param':
@@ -42,7 +53,7 @@ function dragLabel(src: DragSource, st: TrainingState): string {
         case 'nextState':
           return st.sNext !== undefined ? MAZE.states[st.sNext].name : '';
         case 'action':
-          return st.a ? ACTION_ARROW[st.a] : '';
+          return st.a ? <ActionIcon a={st.a} label={ACTION_LABEL[st.a]} /> : '';
       }
   }
 }
@@ -54,7 +65,6 @@ export function TrainingScreen({ initialState }: { initialState?: TrainingState 
     initialState,
     (init) => init ?? initTraining(randomQTable(MAZE, Math.random)),
   );
-  const mdpOpen = useMemo(() => typeof window !== 'undefined' && window.innerHeight >= 900, []);
 
   useEffect(() => {
     if (st.phase === 'acting') {
@@ -71,10 +81,14 @@ export function TrainingScreen({ initialState }: { initialState?: TrainingState 
   const modalOpen = st.phase === 'epsilon' || st.phase === 'dice';
   const [modalTop, setModalTop] = useState(0);
   useLayoutEffect(() => {
-    if (modalOpen && robotRef.current) setModalTop(robotRef.current.getBoundingClientRect().bottom);
+    if (!modalOpen) return;
+    const measure = () => robotRef.current && setModalTop(robotRef.current.getBoundingClientRect().bottom);
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
   }, [modalOpen]);
 
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }), useSensor(KeyboardSensor));
   const [dragging, setDragging] = useState<DragSource | null>(null);
   const onDragStart = (e: DragStartEvent) => setDragging(parseDragId(String(e.active.id)));
   const onDragEnd = (e: DragEndEvent) => {
@@ -104,8 +118,10 @@ export function TrainingScreen({ initialState }: { initialState?: TrainingState 
           />
         </section>
         <div className="pane-right">
-          <MdpTuple defaultOpen={mdpOpen} />
-          <RobotPanel st={st} dispatch={dispatch} dnd={dndOn && st.phase === 'equation'} panelRef={robotRef} />
+          <div className="top-row">
+            <MdpTuple />
+            <RobotPanel st={st} dispatch={dispatch} dnd={dndOn && st.phase === 'equation'} panelRef={robotRef} />
+          </div>
           <Equation st={st} />
         </div>
       </div>

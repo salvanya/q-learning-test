@@ -1,7 +1,8 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
-import { ACTIONS, ACTION_ARROW, ACTION_LABEL, MAZE, type Action } from '../domain/maze';
+import { ACTIONS, ACTION_LABEL, MAZE, type Action } from '../domain/maze';
+import { ActionIcon, FlagIcon } from './Pixel';
 import { fmt, type QTable as QTableData } from '../domain/qlearning';
 import { dragId, type DragSource } from '../domain/dragRules';
 
@@ -131,8 +132,8 @@ export function QTable(p: QTableProps) {
             onClick={clickable ? () => p.onColumnClick?.(a) : undefined}
             onPointerEnter={() => setHoverCol(a)}
           >
-            <span className="qt-arrow" aria-label={ACTION_LABEL[a]} title={ACTION_LABEL[a]}>
-              {ACTION_ARROW[a]}
+            <span className="qt-arrow" title={ACTION_LABEL[a]}>
+              <ActionIcon a={a} label={ACTION_LABEL[a]} />
             </span>
           </Box>
         ))}
@@ -152,7 +153,7 @@ export function QTable(p: QTableProps) {
           >
             <Box src={{ kind: 'rowHeader', s: st.id }} dnd={dnd} className="qt-rowhead" dataRole={role}>
               {st.name}
-              {st.id === MAZE.exitId && <span className="qt-flag" aria-label="salida"> 🏁</span>}
+              {st.id === MAZE.exitId && <FlagIcon className="qt-flag" label="salida" />}
             </Box>
             {ACTIONS.map((a, ai) => {
               const pulse = p.pulseCell && p.pulseCell.s === st.id && p.pulseCell.a === a;

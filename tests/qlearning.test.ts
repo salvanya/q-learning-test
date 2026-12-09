@@ -6,7 +6,7 @@ import {
 } from '../src/domain/qlearning';
 
 const id = (name: string) => MAZE.states.find((s) => s.name === name)!.id;
-const UP = 0, LEFT = 2, RIGHT = 3;
+const UP = 0, DOWN = 1, RIGHT = 3;
 
 function seeded(seed: number) {
   let x = seed;
@@ -68,9 +68,9 @@ describe('q update', () => {
 });
 
 describe('randomQTable', () => {
-  it('builds a 19x4 table in [-2,1], 2 decimals, exit zeros, unique row max', () => {
+  it('builds a 25x4 table in [-2,1], 2 decimals, exit zeros, unique row max', () => {
     const q = randomQTable(MAZE, seeded(42));
-    expect(q.length).toBe(19);
+    expect(q.length).toBe(25);
     q.forEach((row, s) => {
       expect(row.length).toBe(4);
       if (s === MAZE.exitId) {
@@ -99,11 +99,11 @@ describe('randomQTable', () => {
 describe('solveQStar', () => {
   const q = solveQStar(MAZE, 0.9);
   it('matches hand-computed values', () => {
-    expect(q[id('S8')][UP]).toBeCloseTo(10, 3);
-    expect(q[id('S7')][RIGHT]).toBeCloseTo(8, 3);
-    expect(q[id('S10')][UP]).toBeCloseTo(4.58, 3);
-    expect(q[id('S10')][LEFT]).toBeCloseTo(-0.878, 3);
+    expect(q[id('S4')][RIGHT]).toBeCloseTo(10, 3);
+    expect(q[id('S9')][UP]).toBeCloseTo(8, 3);
+    expect(q[id('S13')][DOWN]).toBeCloseTo(1.8098, 3);
+    expect(q[id('S13')][RIGHT]).toBeCloseTo(-3.3712, 3);
     expect(q[MAZE.exitId]).toEqual([0, 0, 0, 0]);
-    expect(maxIndices(q[id('S10')])).toEqual([UP]);
+    expect(maxIndices(q[id('S13')])).toEqual([DOWN]);
   });
 });

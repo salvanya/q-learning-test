@@ -9,17 +9,17 @@ const q = MAZE.states.map(() => [0.1, 0.2, 0.3, 0.4]);
 const id = (name: string) => MAZE.states.find((s) => s.name === name)!.id;
 
 describe('QTable', () => {
-  it('renders 19 rows plus header with arrows', () => {
+  it('renders 25 rows plus header with arrows', () => {
     render(<QTable q={q} />);
-    expect(screen.getAllByRole('row')).toHaveLength(20);
-    for (const arrow of ['↑', '↓', '←', '→']) expect(screen.getByText(arrow)).toBeInTheDocument();
-    expect(within(screen.getByTestId('row-S4')).getByLabelText('salida')).toBeInTheDocument();
+    expect(screen.getAllByRole('row')).toHaveLength(26);
+    for (const label of ['Arriba', 'Abajo', 'Izquierda', 'Derecha']) expect(screen.getByLabelText(label)).toBeInTheDocument();
+    expect(within(screen.getByTestId('row-S5')).getByLabelText('salida')).toBeInTheDocument();
   });
 
   it('marks the current row and reports column clicks from any cell', () => {
     const onColumnClick = vi.fn();
-    render(<QTable q={q} currentRow={id('S10')} columnsClickable onColumnClick={onColumnClick} />);
-    const row = screen.getByTestId('row-S10');
+    render(<QTable q={q} currentRow={id('S13')} columnsClickable onColumnClick={onColumnClick} />);
+    const row = screen.getByTestId('row-S13');
     expect(row).toHaveAttribute('data-role', 'state');
     const cells = within(row).getAllByRole('cell');
     fireEvent.click(cells[3]); // header cell + up, down, left -> index 3 is 'left'
@@ -27,15 +27,15 @@ describe('QTable', () => {
   });
 
   it('marks a row that is both current and next', () => {
-    render(<QTable q={q} currentRow={id('S10')} nextRow={id('S10')} />);
-    expect(screen.getByTestId('row-S10')).toHaveAttribute('data-role', 'both');
+    render(<QTable q={q} currentRow={id('S13')} nextRow={id('S13')} />);
+    expect(screen.getByTestId('row-S13')).toHaveAttribute('data-role', 'both');
   });
 });
 
 describe('MazeView', () => {
   it('shows state names in mini mode', () => {
     render(<MazeView maze={MAZE} robot={MAZE.startId} size="mini" showNames />);
-    expect(screen.getByText('S10')).toBeInTheDocument();
+    expect(screen.getByText('S13')).toBeInTheDocument();
     expect(screen.getByTestId('robot')).toBeInTheDocument();
   });
 });

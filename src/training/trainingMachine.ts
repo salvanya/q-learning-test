@@ -105,7 +105,8 @@ export function trainingReducer(st: TrainingState, ev: TrainingEvent): TrainingS
       const filled = SLOTS.every((k) => slots[k] !== undefined);
       if (!filled) return say({ ...st, slots }, 'success', MSG.ok);
       const newQ = qUpdate({ q: slots.q!, alpha: ALPHA, r: slots.reward!, gamma: GAMMA, maxNext: slots.maxNext! });
-      return say({ ...st, slots, newQ, phase: 'placeNewQ' }, 'info', MSG.dragNewQ);
+      // the green tick for the 5th drop; the 'Arrastralo…' callout lives on the equation card
+      return say({ ...st, slots, newQ, phase: 'placeNewQ' }, 'success', MSG.ok);
     }
 
     case 'dropNewQ': {

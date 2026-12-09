@@ -68,9 +68,9 @@ describe('fix: miss feedback does not depend on animation', () => {
     const s10 = MAZE.startId;
     const { rerender } = render(<QTable q={q} />);
     rerender(<QTable q={q} missFlash={{ s: s10, key: 1 }} />);
-    expect(screen.getByTestId('row-S10')).toHaveClass('is-miss');
+    expect(screen.getByTestId('row-S13')).toHaveClass('is-miss');
     act(() => vi.advanceTimersByTime(1000));
-    expect(screen.getByTestId('row-S10')).not.toHaveClass('is-miss');
-    expect(within(screen.getByTestId('row-S10')).getAllByRole('cell').length).toBe(5);
+    expect(screen.getByTestId('row-S13')).not.toHaveClass('is-miss');
+    expect(within(screen.getByTestId('row-S13')).getAllByRole('cell').length).toBe(5);
   });
 });

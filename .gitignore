@@ -3,3 +3,7 @@ dist
 .superpowers
 *.log
 shots
+tsconfig.tsbuildinfo
+*.tsbuildinfo
+shots-live
+.impeccable/review

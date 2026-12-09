@@ -1,47 +1,56 @@
-import { useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { ActionIcon, FlagIcon } from '../ui/Pixel';
+import { ACTIONS, ACTION_LABEL } from '../domain/maze';
 
-const ITEMS: { sym: string; def: string; note: string }[] = [
-  { sym: 'S', def: '{S1, S2, …, S19}', note: 'cada casilla libre del laberinto' },
-  { sym: 'A', def: '{↑, ↓, ←, →}', note: 'arriba, abajo, izquierda, derecha' },
-  { sym: 'P', def: 'P(s′ | s, a) = 1', note: 'determinista: si choca contra una pared, s′ = s' },
-  { sym: 'R', def: '−1 por paso · −5 si choca · +10 en la salida 🏁', note: 'recompensa al ejecutar a en s' },
-  { sym: 'γ', def: '0,9', note: 'factor de descuento' },
-];
-
-export function MdpTuple({ defaultOpen }: { defaultOpen: boolean }) {
-  const [open, setOpen] = useState(defaultOpen);
+/** The MDP tuple, always visible: what the agent knows about its world. */
+export function MdpTuple() {
   return (
-    <section className="card mdp">
-      <button type="button" className="mdp-toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <span className="mdp-title">
-          MDP = ⟨<b>S</b>, <b>A</b>, <b>P</b>, <b>R</b>, <b>γ</b>⟩
-        </span>
-        <motion.span className="mdp-caret" animate={{ rotate: open ? 90 : 0 }} aria-hidden="true">
-          ▸
-        </motion.span>
-      </button>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.dl
-            className="mdp-list"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.22, ease: [0.2, 0, 0, 1] }}
-          >
-            {ITEMS.map((it) => (
-              <div key={it.sym} className="mdp-item">
-                <dt>{it.sym}</dt>
-                <dd>
-                  <span className="mdp-def">{it.def}</span>
-                  <span className="mdp-note">{it.note}</span>
-                </dd>
-              </div>
-            ))}
-          </motion.dl>
-        )}
-      </AnimatePresence>
+    <section className="panel mdp" aria-label="Proceso de decisión de Markov">
+      <h2 className="panel-title">
+        MDP <span className="mdp-tuple">⟨S, A, P, R, γ⟩</span>
+      </h2>
+      <dl className="mdp-list">
+        <div className="mdp-item">
+          <dt>S</dt>
+          <dd>
+            <span className="mdp-def">{'{S1, S2, …, S25}'}</span>
+            <span className="mdp-note">cada casilla del laberinto</span>
+          </dd>
+        </div>
+        <div className="mdp-item">
+          <dt>A</dt>
+          <dd>
+            <span className="mdp-def mdp-arrows">
+              {ACTIONS.map((a) => (
+                <ActionIcon key={a} a={a} label={ACTION_LABEL[a]} />
+              ))}
+            </span>
+            <span className="mdp-note">arriba, abajo, izquierda, derecha</span>
+          </dd>
+        </div>
+        <div className="mdp-item">
+          <dt>P</dt>
+          <dd>
+            <span className="mdp-def">P(s′ | s, a) = 1</span>
+            <span className="mdp-note">determinista: si hay pared, s′ = s</span>
+          </dd>
+        </div>
+        <div className="mdp-item">
+          <dt>R</dt>
+          <dd>
+            <span className="mdp-def">
+              <span className="r-step">−1</span> paso · <span className="r-bump">−5</span> pared ·{' '}
+              <span className="r-exit">+10</span> salida <FlagIcon className="mdp-flag" />
+            </span>
+          </dd>
+        </div>
+        <div className="mdp-item">
+          <dt>γ</dt>
+          <dd>
+            <span className="mdp-def">0,9</span>
+            <span className="mdp-note">factor de descuento</span>
+          </dd>
+        </div>
+      </dl>
     </section>
   );
 }
