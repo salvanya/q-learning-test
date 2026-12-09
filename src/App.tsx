@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ExploitationScreen } from './exploitation/ExploitationScreen';
 
 type Tab = 'training' | 'exploitation';
 
@@ -36,7 +37,7 @@ export default function App() {
         </button>
       </header>
       <main className="app-main" role="tabpanel" key={`${tab}-${resetKey}`}>
-        {tab === 'training' ? <div>Entrenamiento</div> : <div>Explotación</div>}
+        {tab === 'training' ? <div>Entrenamiento</div> : <ExploitationScreen />}
       </main>
     </div>
   );
