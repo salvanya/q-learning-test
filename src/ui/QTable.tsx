@@ -33,6 +33,7 @@ function DndBox(props: {
   src: DragSource;
   dnd: boolean;
   dropId?: string;
+  droppable?: boolean;
   className: string;
   style?: CSSProperties;
   children: ReactNode;
@@ -41,7 +42,7 @@ function DndBox(props: {
   dataRole?: string;
 }) {
   const { attributes, listeners, setNodeRef: setDrag, isDragging } = useDraggable({ id: dragId(props.src), disabled: !props.dnd });
-  const { setNodeRef: setDrop, isOver } = useDroppable({ id: props.dropId ?? `nodrop:${dragId(props.src)}`, disabled: !props.dropId });
+  const { setNodeRef: setDrop, isOver } = useDroppable({ id: props.dropId ?? `nodrop:${dragId(props.src)}`, disabled: !props.droppable });
   return (
     <div
       ref={(el) => {
@@ -50,7 +51,8 @@ function DndBox(props: {
       }}
       {...(props.dnd ? { ...attributes, ...listeners } : {})}
       role="cell"
-      className={`${props.className}${props.dnd ? ' is-draggable' : ''}${props.dropId ? ' is-droptarget' : ''}${isDragging ? ' is-dragging' : ''}${isOver ? ' is-over' : ''}`}
+      data-drop-id={props.droppable ? props.dropId : undefined}
+      className={`${props.className}${props.dnd ? ' is-draggable' : ''}${props.droppable ? ' is-droptarget' : ''}${isDragging ? ' is-dragging' : ''}${isOver ? ' is-over' : ''}`}
       style={props.style}
       data-role={props.dataRole}
       onClick={props.onClick}
@@ -65,6 +67,7 @@ function Box(props: {
   src: DragSource;
   dnd: boolean;
   dropId?: string;
+  droppable?: boolean;
   className: string;
   style?: CSSProperties;
   children: ReactNode;
@@ -72,7 +75,7 @@ function Box(props: {
   onPointerEnter?: () => void;
   dataRole?: string;
 }) {
-  if (props.dnd || props.dropId) return <DndBox {...props} dropId={props.dropId} />;
+  if (props.dnd || props.droppable) return <DndBox {...props} />;
   return (
     <div
       role="cell"
@@ -163,7 +166,8 @@ export function QTable(p: QTableProps) {
                   key={a}
                   src={{ kind: 'cell', s: st.id, a }}
                   dnd={dnd}
-                  dropId={p.cellsDroppable ? `cell:${st.id}:${a}` : undefined}
+                  dropId={`cell:${st.id}:${a}`}
+                  droppable={!!p.cellsDroppable}
                   className={`qt-cell${colClass(a)}${pulse ? ' is-pulse' : ''}`}
                   dataRole={role}
                   onClick={clickable ? () => p.onColumnClick?.(a) : undefined}

@@ -48,8 +48,8 @@ describe('format / parse', () => {
 
 describe('dice', () => {
   it('rolls with 2 decimals', () => {
-    expect(rollDice(() => 0.739)).toBe(0.73);
-    expect(rollDice(() => 0.999999)).toBe(0.99);
+    expect(rollDice((() => { const v = [0.9, 0.46]; let i = 0; return () => v[i++]; })(), 0.5)).toBe(0.73);
+    expect(rollDice(() => 0.999999, 0.5)).toBe(0.99);
   });
   it('explores below rounded epsilon, exploits at or above', () => {
     expect(decide(0.49, 693)).toBe('explore');

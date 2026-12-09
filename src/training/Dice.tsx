@@ -28,7 +28,7 @@ const SHOW_MS = 1900;
 /** Rolls a number in [0, 1), shows the comparison against ε, then reports it. */
 export function Dice({ n, onDone }: { n: number; onDone: (roll: number) => void }) {
   const reduce = useReducedMotion();
-  const [roll] = useState(() => rollDice(Math.random));
+  const [roll] = useState(() => rollDice(Math.random, round2(epsilon(n))));
   const [stage, setStage] = useState<'rolling' | 'result'>('rolling');
   const [faces, setFaces] = useState<[number, number]>([3, 5]);
   const [flicker, setFlicker] = useState(0.5);

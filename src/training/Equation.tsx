@@ -21,7 +21,7 @@ export function routeDrop(activeId: string, overId: string | null): TrainingEven
   return null;
 }
 
-const SLOT_ROLE: Record<Slot, string> = { q: 'action', alpha: 'param', gamma: 'param', reward: 'reward', maxNext: 'next' };
+const SLOT_ROLE: Record<Slot, string> = { q: 'action', alpha: 'alpha', gamma: 'gamma', reward: 'reward', maxNext: 'next' };
 
 function SlotBox({ slot, copy, value, children, active }: { slot: Slot; copy: number; value?: number; children: ReactNode; active: boolean }) {
   const { setNodeRef, isOver } = useDroppable({ id: `slot:${slot}:${copy}`, disabled: !active || value !== undefined });
@@ -30,6 +30,7 @@ function SlotBox({ slot, copy, value, children, active }: { slot: Slot; copy: nu
     <span
       ref={setNodeRef}
       data-slot={slot}
+      data-drop-id={active && !filled ? `slot:${slot}:${copy}` : undefined}
       className={`slot slot-${SLOT_ROLE[slot]}${filled ? ' is-filled' : ''}${isOver ? ' is-over' : ''}${active && !filled ? ' is-open' : ''}`}
     >
       <AnimatePresence mode="popLayout" initial={false}>

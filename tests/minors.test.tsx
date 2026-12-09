@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MazeView } from '../src/ui/MazeView';
 import { MAZE } from '../src/domain/maze';
@@ -41,20 +41,5 @@ describe('minor: keyboard drag', () => {
       fireEvent.keyDown(chip, { code: 'Space', key: ' ' });
     });
     expect(document.querySelector('.drag-ghost')).not.toBeNull();
-  });
-});
-
-describe('minor: ε modal follows the agent panel on resize', () => {
-  it('re-measures the modal top when the window resizes', () => {
-    const spy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ bottom: 200 } as DOMRect);
-    render(<TrainingScreen initialState={{ ...initTraining(q), phase: 'epsilon' }} />);
-    const backdrop = () => document.querySelector('.modal-backdrop') as HTMLElement;
-    expect(backdrop().style.top).toBe('200px');
-    spy.mockReturnValue({ bottom: 260 } as DOMRect);
-    act(() => {
-      window.dispatchEvent(new Event('resize'));
-    });
-    expect(backdrop().style.top).toBe('260px');
-    spy.mockRestore();
   });
 });

@@ -40,7 +40,7 @@ describe('fix: the ε chooser can be cancelled and does not hide the header', ()
 
   it('modal has a Cancelar button and its backdrop starts below the agent panel', () => {
     const onCancel = vi.fn();
-    render(<EpsilonModal phase="epsilon" n={693} top={300} onConfirm={() => {}} onRolled={() => {}} onCancel={onCancel} />);
+    render(<EpsilonModal phase="epsilon" n={693} area={{ top: 300, right: 0 }} onConfirm={() => {}} onRolled={() => {}} onCancel={onCancel} />);
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
     expect(onCancel).toHaveBeenCalled();
     const backdrop = document.querySelector('.modal-backdrop') as HTMLElement;

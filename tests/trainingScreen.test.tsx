@@ -30,7 +30,7 @@ describe('TrainingScreen', () => {
     fireEvent.click(cells[4]); // right
     const panel = screen.getByRole('region', { name: 'Agente' });
     expect(within(panel).getByLabelText('Derecha')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Realizar experiencia/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Interactuar/ })).toBeInTheDocument();
   });
 
   it('MDP tuple is always fully visible (not collapsible)', () => {

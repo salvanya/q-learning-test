@@ -34,8 +34,19 @@ export function parseDecimal(text: string): number | null {
   return Number.isFinite(v) ? v : null;
 }
 
-export function rollDice(rand: () => number): number {
-  return Math.floor(rand() * 100) / 100;
+/** Share of dice rolls that land on the explore side, whatever ε is. */
+export const EXPLORE_RATE = 0.25;
+
+/**
+ * Rolls a hundredth in [0, 1) that explores (roll < ε) EXPLORE_RATE of the time.
+ * The first draw picks the side, the second a uniform number inside it, so the
+ * shown comparison against ε is always truthful.
+ */
+export function rollDice(rand: () => number, eps: number): number {
+  const cut = Math.min(100, Math.max(0, Math.round(eps * 100)));
+  const explore = cut === 100 || (cut > 0 && rand() < EXPLORE_RATE);
+  const [lo, size] = explore ? [0, cut] : [cut, 100 - cut];
+  return (lo + Math.min(size - 1, Math.floor(rand() * size))) / 100;
 }
 
 export function decide(roll: number, n: number): 'explore' | 'exploit' {

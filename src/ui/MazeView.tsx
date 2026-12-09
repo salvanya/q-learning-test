@@ -114,6 +114,7 @@ export function MazeView(p: MazeViewProps) {
         <motion.g
           key={`robot-${track.teleKey}`}
           data-testid="robot-sprite"
+          data-at={pos.name}
           data-teleport={String(track.tele)}
           initial={track.tele && !reduce ? { opacity: 0, scale: 0.3, x: pos.c, y: pos.r } : false}
           // labels change on every move or bump, so identical repeated bumps still replay

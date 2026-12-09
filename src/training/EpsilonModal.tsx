@@ -8,8 +8,8 @@ import type { Phase } from './trainingMachine';
 export function EpsilonModal(p: {
   phase: Phase;
   n: number;
-  /** Viewport y where the modal may start (below the agent panel, which stays visible). */
-  top?: number;
+  /** Viewport region the modal may cover: from `top` down, up to `right` px from the right edge (agent panel stays visible). */
+  area?: { top: number; right: number };
   onConfirm: (eps: number) => void;
   onRolled: (roll: number) => void;
   onCancel?: () => void;
@@ -20,7 +20,7 @@ export function EpsilonModal(p: {
       {open && (
         <motion.div
           className="modal-backdrop"
-          style={{ top: `${Math.round(p.top ?? 0)}px` } as CSSProperties}
+          style={{ top: `${Math.round(p.area?.top ?? 0)}px`, right: `${Math.round(p.area?.right ?? 0)}px` } as CSSProperties}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.2 } }}
@@ -46,7 +46,7 @@ export function EpsilonModal(p: {
 function EpsilonBody(p: {
   phase: Phase;
   n: number;
-  top?: number;
+  area?: { top: number; right: number };
   onConfirm: (eps: number) => void;
   onRolled: (roll: number) => void;
   onCancel?: () => void;

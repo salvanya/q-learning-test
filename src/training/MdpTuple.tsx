@@ -44,9 +44,9 @@ export function MdpTuple() {
           </dd>
         </div>
         <div className="mdp-item">
-          <dt>γ</dt>
+          <dt className="mdp-gamma">γ</dt>
           <dd>
-            <span className="mdp-def">0,9</span>
+            <span className="mdp-def mdp-gamma">0,9</span>
             <span className="mdp-note">factor de descuento</span>
           </dd>
         </div>

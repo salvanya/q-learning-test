@@ -16,15 +16,16 @@ import { ALPHA, GAMMA, fmt, randomQTable } from '../domain/qlearning';
 import { MSG } from '../domain/messages';
 import { parseDragId, type DragSource } from '../domain/dragRules';
 import { Equation, routeDrop } from './Equation';
-import { pointerFirst } from './collision';
+import { pointerFirst, resolveDropId } from './collision';
 import { QTable } from '../ui/QTable';
 import { FeedbackLayer } from '../ui/Feedback';
 import { MdpTuple } from './MdpTuple';
 import { RobotPanel } from './RobotPanel';
+import { EnvironmentPanel } from './ExperienceMaze';
 import { EpsilonModal } from './EpsilonModal';
 import { initTraining, trainingReducer, type TrainingState } from './trainingMachine';
 
-const ACT_MS = 1900;
+const ACT_MS = 2700;
 const CALLOUTS: string[] = [MSG.dragValues, MSG.dragNewQ];
 
 /** What the dragged ghost shows: the same text the student grabbed. */
@@ -58,6 +59,7 @@ function dragLabel(src: DragSource, st: TrainingState): ReactNode {
   }
 }
 const ADVANCE_MS = 900;
+const HALF_GAP = 9;
 
 export function TrainingScreen({ initialState }: { initialState?: TrainingState }) {
   const [st, dispatch] = useReducer(
@@ -77,12 +79,20 @@ export function TrainingScreen({ initialState }: { initialState?: TrainingState 
     }
   }, [st.phase]);
 
+  // The ε chooser covers the table and the environment; the agent panel (experience number) and the MDP stay visible.
   const robotRef = useRef<HTMLElement>(null);
+  const screenRef = useRef<HTMLDivElement>(null);
   const modalOpen = st.phase === 'epsilon' || st.phase === 'dice';
-  const [modalTop, setModalTop] = useState(0);
+  const [modalArea, setModalArea] = useState({ top: 0, right: 0 });
   useLayoutEffect(() => {
     if (!modalOpen) return;
-    const measure = () => robotRef.current && setModalTop(robotRef.current.getBoundingClientRect().bottom);
+    const measure = () => {
+      if (!robotRef.current || !screenRef.current) return;
+      setModalArea({
+        top: screenRef.current.getBoundingClientRect().top,
+        right: window.innerWidth - robotRef.current.getBoundingClientRect().left + HALF_GAP,
+      });
+    };
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
@@ -93,7 +103,7 @@ export function TrainingScreen({ initialState }: { initialState?: TrainingState 
   const onDragStart = (e: DragStartEvent) => setDragging(parseDragId(String(e.active.id)));
   const onDragEnd = (e: DragEndEvent) => {
     setDragging(null);
-    const ev = routeDrop(String(e.active.id), e.over ? String(e.over.id) : null);
+    const ev = routeDrop(String(e.active.id), resolveDropId(e));
     if (ev) dispatch(ev);
   };
 
@@ -102,7 +112,7 @@ export function TrainingScreen({ initialState }: { initialState?: TrainingState 
 
   return (
     <DndContext sensors={sensors} collisionDetection={pointerFirst} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragging(null)}>
-      <div className="screen screen-train">
+      <div ref={screenRef} className={`screen screen-train${st.phase === 'acting' ? ' is-acting' : ''}${modalOpen ? ' is-choosing' : ''}`}>
         <section className="pane-table panel" aria-label="Tabla Q">
           <h2 className="panel-title">Tabla Q</h2>
           <QTable
@@ -119,16 +129,15 @@ export function TrainingScreen({ initialState }: { initialState?: TrainingState 
           />
         </section>
         <div className="pane-right">
-          <div className="top-row">
-            <MdpTuple />
-            <RobotPanel st={st} dispatch={dispatch} dnd={dndOn && st.phase === 'equation'} panelRef={robotRef} />
-          </div>
+          <EnvironmentPanel st={st} />
+          <MdpTuple />
+          <RobotPanel st={st} dispatch={dispatch} dnd={dndOn && st.phase === 'equation'} panelRef={robotRef} />
           <Equation st={st} />
         </div>
       </div>
       <EpsilonModal
         n={st.experience}
-        top={modalTop}
+        area={modalArea}
         phase={st.phase}
         onConfirm={(value) => dispatch({ type: 'confirmEpsilon', value })}
         onRolled={(roll) => dispatch({ type: 'rolled', roll })}

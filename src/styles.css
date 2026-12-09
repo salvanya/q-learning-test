@@ -22,11 +22,15 @@
   --role-next: #b6ff3b;
   --role-reward: #ffb02e;
   --role-param: #b7a6ff;
+  --role-alpha: #c48bff;
+  --role-gamma: #5c9dff;
   --tint-state: rgb(62 230 255 / 15%);
   --tint-action: rgb(255 79 216 / 16%);
   --tint-next: rgb(182 255 59 / 13%);
   --tint-reward: rgb(255 176 46 / 15%);
   --tint-param: rgb(183 166 255 / 14%);
+  --tint-alpha: rgb(196 139 255 / 15%);
+  --tint-gamma: rgb(92 157 255 / 16%);
 
   --gold: #ffd23d;
   --coin: #ffe94d;
@@ -184,8 +188,22 @@ button, input { font: inherit; color: inherit; }
 .screen { height: 100%; display: grid; gap: 18px; padding: 22px 18px 14px; min-height: 0; }
 .screen-train, .screen-exploit { grid-template-columns: minmax(380px, 470px) 1fr; }
 .pane-table { min-height: 0; height: 100%; padding: 12px 8px 8px; }
-.pane-right { min-height: 0; display: flex; flex-direction: column; gap: 20px; }
-.top-row { display: grid; grid-template-columns: minmax(300px, 0.9fr) minmax(400px, 1.1fr); gap: 16px; flex: none; }
+.pane-right {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+  grid-template-rows: minmax(0, 0.95fr) minmax(0, 1.12fr) minmax(0, 0.93fr);
+  grid-template-areas: 'env mdp' 'env agent' 'eq eq';
+  gap: 20px 16px;
+}
+.env { grid-area: env; }
+.mdp { grid-area: mdp; }
+.robot { grid-area: agent; }
+.equation { grid-area: eq; }
+/* while the agent interacts, everything but the environment and the agent steps back */
+.pane-table, .mdp, .equation { transition: opacity 260ms ease, filter 260ms ease; }
+.is-acting .pane-table, .is-acting .mdp, .is-acting .equation { opacity: 0.3; filter: saturate(0.5); }
+.is-choosing .equation { opacity: 0.18; }
 
 /* ───────── Q table: the high-score board ───────── */
 .qtable {
@@ -321,23 +339,26 @@ button, input { font: inherit; color: inherit; }
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 10px 4px;
+  padding: 4px 9px 3px;
   border-radius: var(--r);
   border: 1.5px solid currentColor;
-  font: 600 13px/1 var(--font-ui);
+  font: 600 12px/1 var(--font-ui);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   white-space: nowrap;
   background: var(--screen);
 }
-.chip strong { font: 400 22px/0.8 var(--font-num); letter-spacing: 0.02em; text-transform: none; }
+.chip strong { font: 400 21px/0.8 var(--font-num); letter-spacing: 0.02em; text-transform: none; }
 .chip .px-icon { width: 15px; height: 15px; }
 .chip-state { color: var(--role-state); background: var(--tint-state); }
 .chip-action { color: var(--role-action); background: var(--tint-action); }
 .chip-next { color: var(--role-next); background: var(--tint-next); }
 .chip-reward { color: var(--role-reward); background: var(--tint-reward); }
-.chip-param { color: var(--role-param); background: var(--tint-param); }
-.chip-param[data-param='alpha'] .chip-label, .chip-param[data-param='gamma'] .chip-label { font-family: var(--font-math); font-size: 17px; text-transform: none; }
+.chip-alpha { color: var(--role-alpha); background: var(--tint-alpha); }
+.chip-gamma { color: var(--role-gamma); background: var(--tint-gamma); }
+.chip-exp { color: var(--ink-soft); border-color: var(--bezel-hi); background: var(--screen); }
+.chip-exp strong { color: var(--ink); }
+.chip-alpha .chip-label, .chip-gamma .chip-label { font-family: var(--font-math); font-size: 17px; text-transform: none; }
 .chip.is-draggable:hover { box-shadow: 0 0 12px currentColor; }
 
 /* ───────── MDP card ───────── */
@@ -352,13 +373,13 @@ button, input { font: inherit; color: inherit; }
 .mdp-note { color: var(--ink-soft); font-size: 13px; }
 .mdp-flag { width: 13px; height: 13px; }
 .r-step, .r-bump, .r-exit { color: var(--role-reward); }
+.mdp-item dt.mdp-gamma, .mdp-def.mdp-gamma { color: var(--role-gamma); }
 
 /* ───────── Agent panel ───────── */
-.robot { display: flex; gap: 14px; padding: 16px 12px 10px; align-items: center; }
-.robot-maze { flex: none; position: relative; }
-.robot-info { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.robot-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; min-height: 30px; }
-.robot-actions { display: flex; align-items: center; gap: 12px; min-height: 36px; }
+.robot { display: flex; flex-direction: column; justify-content: safe center; padding: 16px 12px 10px; min-height: 0; }
+.robot-info { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.robot-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 28px; }
+.robot-actions { display: flex; align-items: center; gap: 12px; min-height: 34px; margin-top: 2px; }
 .robot-prompt { font: 600 14px var(--font-ui); text-transform: uppercase; color: var(--role-action); letter-spacing: 0.03em; animation: blink 1.1s steps(2, start) infinite; }
 @keyframes blink { 50% { opacity: 0.35; } }
 .mode-badge {
@@ -370,32 +391,38 @@ button, input { font: inherit; color: inherit; }
   text-transform: uppercase;
   letter-spacing: 0.1em;
 }
-.maze-mini-slot { width: clamp(150px, 25vh, 200px); height: clamp(150px, 25vh, 200px); }
-.maze-box { width: 100%; height: 100%; }
-.maze-box .maze-mini, .maze-box .maze-large { width: 100%; height: 100%; }
 
-/* ───────── Experience overlay (attract-mode zoom) ───────── */
-.acting-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 90;
+/* ───────── Environment: maze in place, s′ and r handed back ───────── */
+.env { display: flex; align-items: center; justify-content: center; padding: 16px 12px 10px; min-height: 0; }
+.env-stage { position: relative; height: 100%; max-width: 100%; aspect-ratio: 1; }
+.env-stage .maze-large { width: 100%; height: 100%; }
+.env-ring {
+  position: absolute;
+  width: 16%;
+  aspect-ratio: 1;
+  margin: -8% 0 0 -8%;
+  border: 3px solid var(--coin);
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow: 0 0 16px rgb(255 233 77 / 60%);
+}
+.env-bubble {
+  position: absolute;
+  z-index: 5;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  background: rgb(5 4 15 / 82%);
-}
-.maze-box-big {
-  width: min(66vh, 460px);
-  height: min(66vh, 460px);
-  background: var(--screen);
-  border: 3px solid var(--bezel-hi);
+  align-items: stretch;
+  gap: 6px;
+  padding: 8px 10px 10px;
+  background: rgb(5 4 15 / 94%);
+  border: 2px solid var(--coin);
   border-radius: var(--r);
-  padding: 8px;
-  box-shadow: 0 0 0 6px var(--panel), 0 0 50px rgb(106 134 255 / 30%), 0 30px 70px rgb(0 0 0 / 60%);
+  box-shadow: 0 0 20px rgb(255 233 77 / 28%), 0 12px 28px rgb(0 0 0 / 55%);
+  white-space: nowrap;
+  pointer-events: none;
 }
-.acting-caption { margin: 0; font: 700 18px var(--font-ui); letter-spacing: 0.08em; text-transform: uppercase; color: var(--coin); }
+.env-caption { font: 700 11px/1 var(--font-ui); letter-spacing: 0.12em; text-transform: uppercase; color: var(--coin); }
+.env-token { display: flex; }
 
 /* ───────── Exploitation ───────── */
 .pane-maze { min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 18px 16px 14px; }
@@ -425,7 +452,7 @@ button, input { font: inherit; color: inherit; }
 /* ───────── ε chooser ───────── */
 .modal-backdrop {
   position: fixed;
-  inset: auto 0 0 0;
+  inset: auto auto 0 0;
   z-index: 50;
   display: grid;
   place-items: start center;
@@ -547,7 +574,8 @@ button, input { font: inherit; color: inherit; }
 .slot-content { display: inline-flex; align-items: center; }
 .slot.is-filled { border-style: solid; font: 400 1.15em/1 var(--font-num); background: var(--screen); }
 .slot-action.is-filled { border-color: var(--role-action); color: var(--role-action); box-shadow: 0 0 10px rgb(255 79 216 / 35%); }
-.slot-param.is-filled { border-color: var(--role-param); color: var(--role-param); box-shadow: 0 0 10px rgb(183 166 255 / 30%); }
+.slot-alpha.is-filled { border-color: var(--role-alpha); color: var(--role-alpha); box-shadow: 0 0 10px rgb(196 139 255 / 32%); }
+.slot-gamma.is-filled { border-color: var(--role-gamma); color: var(--role-gamma); box-shadow: 0 0 10px rgb(92 157 255 / 35%); }
 .slot-reward.is-filled { border-color: var(--role-reward); color: var(--role-reward); box-shadow: 0 0 10px rgb(255 176 46 / 35%); }
 .slot-next.is-filled { border-color: var(--role-next); color: var(--role-next); box-shadow: 0 0 10px rgb(182 255 59 / 30%); }
 .eq-result { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center; min-height: 46px; }
@@ -588,6 +616,16 @@ button, input { font: inherit; color: inherit; }
   .dice-mode { font-size: 18px; padding: 6px 16px 5px; }
   .mdp-list { gap: 3px; }
   .mdp-def { font-size: 17px; }
+}
+
+@media (min-height: 860px) {
+  .robot .chip { font-size: 14px; padding: 6px 12px 5px; gap: 10px; }
+  .robot .chip strong { font-size: 26px; }
+  .robot .chip .px-icon { width: 18px; height: 18px; }
+  .robot-info { gap: 12px; }
+  .robot-row { gap: 10px; min-height: 36px; }
+  .env-bubble .chip { font-size: 14px; padding: 6px 12px 5px; gap: 10px; }
+  .env-bubble .chip strong { font-size: 26px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
