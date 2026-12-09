@@ -1,7 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { DndContext } from '@dnd-kit/core';
-import { MAZE } from '../domain/maze';
-import { randomQTable } from '../domain/qlearning';
+import { DndContext, DragOverlay, PointerSensor, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core';
+import { ACTIONS, ACTION_ARROW, MAZE } from '../domain/maze';
+import { ALPHA, GAMMA, fmt, randomQTable } from '../domain/qlearning';
+import { MSG } from '../domain/messages';
+import { parseDragId, type DragSource } from '../domain/dragRules';
+import { Equation, routeDrop } from './Equation';
 import { QTable } from '../ui/QTable';
 import { FeedbackLayer } from '../ui/Feedback';
 import { MdpTuple } from './MdpTuple';
@@ -10,6 +13,38 @@ import { EpsilonModal } from './EpsilonModal';
 import { initTraining, trainingReducer, type TrainingState } from './trainingMachine';
 
 const ACT_MS = 1900;
+const CALLOUTS: string[] = [MSG.dragValues, MSG.dragNewQ];
+
+/** What the dragged ghost shows: the same text the student grabbed. */
+function dragLabel(src: DragSource, st: TrainingState): string {
+  switch (src.kind) {
+    case 'cell':
+      return fmt(st.q[src.s][ACTIONS.indexOf(src.a)]);
+    case 'rowHeader':
+      return MAZE.states[src.s].name;
+    case 'colHeader':
+      return ACTION_ARROW[src.a];
+    case 'newQ':
+      return st.newQ !== undefined ? fmt(st.newQ) : '';
+    case 'param':
+      switch (src.param) {
+        case 'alpha':
+          return fmt(ALPHA);
+        case 'gamma':
+          return fmt(GAMMA);
+        case 'reward':
+          return st.reward !== undefined ? fmt(st.reward) : '';
+        case 'experience':
+          return String(st.experience);
+        case 'state':
+          return MAZE.states[st.s].name;
+        case 'nextState':
+          return st.sNext !== undefined ? MAZE.states[st.sNext].name : '';
+        case 'action':
+          return st.a ? ACTION_ARROW[st.a] : '';
+      }
+  }
+}
 const ADVANCE_MS = 900;
 
 export function TrainingScreen({ initialState }: { initialState?: TrainingState }) {
@@ -38,11 +73,20 @@ export function TrainingScreen({ initialState }: { initialState?: TrainingState 
     if (modalOpen && robotRef.current) setModalTop(robotRef.current.getBoundingClientRect().bottom);
   }, [modalOpen]);
 
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
+  const [dragging, setDragging] = useState<DragSource | null>(null);
+  const onDragStart = (e: DragStartEvent) => setDragging(parseDragId(String(e.active.id)));
+  const onDragEnd = (e: DragEndEvent) => {
+    setDragging(null);
+    const ev = routeDrop(String(e.active.id), e.over ? String(e.over.id) : null);
+    if (ev) dispatch(ev);
+  };
+
   const showNext = ['equation', 'placeNewQ', 'advancing'].includes(st.phase);
   const dndOn = st.phase === 'equation' || st.phase === 'placeNewQ';
 
   return (
-    <DndContext>
+    <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragging(null)}>
       <div className="screen screen-train">
         <section className="pane-table" aria-label="Tabla Q">
           <QTable
@@ -61,6 +105,7 @@ export function TrainingScreen({ initialState }: { initialState?: TrainingState 
         <div className="pane-right">
           <MdpTuple defaultOpen={mdpOpen} />
           <RobotPanel st={st} dispatch={dispatch} dnd={dndOn && st.phase === 'equation'} panelRef={robotRef} spotlight={modalOpen} />
+          <Equation st={st} />
         </div>
       </div>
       <EpsilonModal
@@ -70,7 +115,11 @@ export function TrainingScreen({ initialState }: { initialState?: TrainingState 
         onConfirm={(value) => dispatch({ type: 'confirmEpsilon', value })}
         onRolled={(roll) => dispatch({ type: 'rolled', roll })}
       />
-      <FeedbackLayer feedback={st.feedback} />
+      <DragOverlay dropAnimation={{ duration: 180 }}>
+        {dragging ? <div className="drag-ghost">{dragLabel(dragging, st)}</div> : null}
+      </DragOverlay>
+      {/* the two step callouts live on the equation card itself */}
+      <FeedbackLayer feedback={st.feedback && !CALLOUTS.includes(st.feedback.text) ? st.feedback : undefined} />
     </DndContext>
   );
 }

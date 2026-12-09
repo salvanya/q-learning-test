@@ -30,6 +30,7 @@ function rowRole(s: number, current?: number, next?: number): 'state' | 'next' |
 /** Drag/drop wrapper; only mounted when dnd is on, so the table also works without a DndContext. */
 function DndBox(props: {
   src: DragSource;
+  dnd: boolean;
   dropId?: string;
   className: string;
   style?: CSSProperties;
@@ -38,7 +39,7 @@ function DndBox(props: {
   onPointerEnter?: () => void;
   dataRole?: string;
 }) {
-  const { attributes, listeners, setNodeRef: setDrag, isDragging } = useDraggable({ id: dragId(props.src) });
+  const { attributes, listeners, setNodeRef: setDrag, isDragging } = useDraggable({ id: dragId(props.src), disabled: !props.dnd });
   const { setNodeRef: setDrop, isOver } = useDroppable({ id: props.dropId ?? `nodrop:${dragId(props.src)}`, disabled: !props.dropId });
   return (
     <div
@@ -46,11 +47,9 @@ function DndBox(props: {
         setDrag(el);
         setDrop(el);
       }}
-      {...attributes}
-      {...listeners}
+      {...(props.dnd ? { ...attributes, ...listeners } : {})}
       role="cell"
-      tabIndex={undefined}
-      className={`${props.className} is-draggable${isDragging ? ' is-dragging' : ''}${isOver ? ' is-over' : ''}`}
+      className={`${props.className}${props.dnd ? ' is-draggable' : ''}${props.dropId ? ' is-droptarget' : ''}${isDragging ? ' is-dragging' : ''}${isOver ? ' is-over' : ''}`}
       style={props.style}
       data-role={props.dataRole}
       onClick={props.onClick}
