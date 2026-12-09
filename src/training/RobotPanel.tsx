@@ -1,4 +1,4 @@
-import type { Dispatch, ReactNode } from 'react';
+import type { Dispatch, ReactNode, Ref } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useDraggable } from '@dnd-kit/core';
 import { ACTION_ARROW, ACTION_LABEL, MAZE } from '../domain/maze';
@@ -37,15 +37,19 @@ export function RobotPanel({
   dispatch,
   dnd,
   mazeSlot,
+  panelRef,
+  spotlight,
 }: {
   st: TrainingState;
   dispatch: Dispatch<TrainingEvent>;
   dnd: boolean;
   mazeSlot?: ReactNode;
+  panelRef?: Ref<HTMLElement>;
+  spotlight?: boolean;
 }) {
   const showOutcome = ['equation', 'placeNewQ', 'advancing'].includes(st.phase);
   return (
-    <section className="card robot" aria-label="Agente">
+    <section ref={panelRef} className={`card robot${spotlight ? ' is-spotlight' : ''}`} aria-label="Agente">
       <div className="robot-maze">
         {mazeSlot ?? <MazeView maze={MAZE} robot={st.s} highlight={st.s} size="mini" showNames />}
       </div>

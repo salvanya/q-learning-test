@@ -18,11 +18,36 @@ const scenarios = {
     await page.getByRole('button', { name: 'Elegir acción' }).click();
     await page.waitForTimeout(500);
   },
+  async dice(page) {
+    await page.getByRole('button', { name: 'Elegir acción' }).click();
+    await page.getByLabel('ε').fill('0,5');
+    await page.getByRole('button', { name: 'Confirmar' }).click();
+    await page.waitForTimeout(1700);
+  },
+  async equation(page) {
+    await toEquation(page);
+  },
   async exploit(page) {
     await page.getByRole('tab', { name: 'Explotación' }).click();
     await page.waitForTimeout(600);
   },
 };
+
+// Plays one step up to the equation: ε, dice, best action (valid for explore and exploit), act.
+async function toEquation(page) {
+  await page.getByRole('button', { name: 'Elegir acción' }).click();
+  await page.getByLabel('ε').fill('0,5');
+  await page.getByRole('button', { name: 'Confirmar' }).click();
+  await page.waitForTimeout(3600);
+  const best = await page.evaluate(() => {
+    const row = document.querySelector('.qt-row[data-role="state"]');
+    const vals = [...row.querySelectorAll('.qt-cell')].map((c) => Number(c.textContent.replace(',', '.')));
+    return vals.indexOf(Math.max(...vals));
+  });
+  await page.locator('.qt-row[data-role="state"] .qt-cell').nth(best).click();
+  await page.getByRole('button', { name: /Realizar experiencia/ }).click();
+  await page.waitForTimeout(2200);
+}
 
 async function overflow(page) {
   return page.evaluate(() => {

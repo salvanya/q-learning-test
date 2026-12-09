@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { DndContext } from '@dnd-kit/core';
 import { MAZE } from '../domain/maze';
 import { randomQTable } from '../domain/qlearning';
@@ -31,6 +31,13 @@ export function TrainingScreen({ initialState }: { initialState?: TrainingState 
     }
   }, [st.phase]);
 
+  const robotRef = useRef<HTMLElement>(null);
+  const modalOpen = st.phase === 'epsilon' || st.phase === 'dice';
+  const [modalTop, setModalTop] = useState(0);
+  useLayoutEffect(() => {
+    if (modalOpen && robotRef.current) setModalTop(robotRef.current.getBoundingClientRect().bottom);
+  }, [modalOpen]);
+
   const showNext = ['equation', 'placeNewQ', 'advancing'].includes(st.phase);
   const dndOn = st.phase === 'equation' || st.phase === 'placeNewQ';
 
@@ -52,10 +59,12 @@ export function TrainingScreen({ initialState }: { initialState?: TrainingState 
         </section>
         <div className="pane-right">
           <MdpTuple defaultOpen={mdpOpen} />
-          <RobotPanel st={st} dispatch={dispatch} dnd={dndOn && st.phase === 'equation'} />
+          <RobotPanel st={st} dispatch={dispatch} dnd={dndOn && st.phase === 'equation'} panelRef={robotRef} spotlight={modalOpen} />
         </div>
       </div>
       <EpsilonModal
+        n={st.experience}
+        top={modalTop}
         phase={st.phase}
         onConfirm={(value) => dispatch({ type: 'confirmEpsilon', value })}
         onRolled={(roll) => dispatch({ type: 'rolled', roll })}
