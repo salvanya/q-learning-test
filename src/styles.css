@@ -139,6 +139,7 @@ button, input { font: inherit; color: inherit; }
   white-space: nowrap;
   color: var(--ink-faint);
 }
+.app-tagline-name { color: var(--ink-soft); }
 /* tiny phosphor pips either side, like a marquee's bulbs */
 .app-tagline::before,
 .app-tagline::after {

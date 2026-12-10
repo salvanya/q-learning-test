@@ -37,7 +37,11 @@ export default function App() {
             </button>
           ))}
         </nav>
-        <p className="app-tagline">Aprendizaje por refuerzo</p>
+        <p className="app-tagline">
+          <span>
+            Sitio creado por <span className="app-tagline-name">Leandro Salvañá</span>
+          </span>
+        </p>
         <button type="button" className="btn btn-ghost reset" onClick={() => setResetKey((k) => k + 1)}>
           Reiniciar
         </button>
