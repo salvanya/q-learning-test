@@ -125,6 +125,31 @@ button, input { font: inherit; color: inherit; }
   box-shadow: 0 0 14px rgb(62 230 255 / 45%);
 }
 .tab[aria-selected='true']::before { content: '▸ '; }
+.app-tagline {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font: 600 11px/1 var(--font-ui);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink-faint);
+}
+/* tiny phosphor pips either side, like a marquee's bulbs */
+.app-tagline::before,
+.app-tagline::after {
+  content: '';
+  width: 4px;
+  height: 4px;
+  flex: none;
+  background: var(--role-action);
+  box-shadow: 0 0 6px var(--role-action);
+  opacity: 0.7;
+}
 .reset { margin-left: auto; }
 .app-main { flex: 1; min-height: 0; }
 .app-main[hidden] { display: none; }

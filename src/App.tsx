@@ -37,6 +37,7 @@ export default function App() {
             </button>
           ))}
         </nav>
+        <p className="app-tagline">Aprendizaje por refuerzo</p>
         <button type="button" className="btn btn-ghost reset" onClick={() => setResetKey((k) => k + 1)}>
           Reiniciar
         </button>
